@@ -10,12 +10,41 @@ export default function App() {
   const [duration, setDuration] = useState('1–3 minutes');
   const [notice, setNotice] = useState('');
 
-  function createProject() {
-    if (!script.trim()) {
-      setNotice('Please paste your story script first.');
-      return;
+async function createProject() {
+  if (!script.trim()) {
+    setNotice('Please paste your story script first.');
+    return;
+  }
+
+  setNotice('Connecting to AI Flow Studio...');
+
+  try {
+    const response = await fetch('/.netlify/functions/generate', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        script,
+        style,
+        language,
+        duration
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Connection failed');
     }
-    setNotice('Project brief saved in this page. Connect an AI video provider to generate real scenes, voices and audio.');
+
+    setNotice(data.message);
+  } catch (error) {
+    setNotice(error.message);
+  }
+}
+  
+  
   }
 
   return <div className="app-shell">
